@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Компьютер-конструктор 🖥️</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(145deg, #0a0f1e 0%, #151d30 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            padding: 20px;
+        }
+        .game-wrapper {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(18, 24, 42, 0.92);
+            border-radius: 48px;
+            padding: 30px 35px 40px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+        .header { display: flex; justify-content: space-between; flex-wrap: wrap; margin-bottom: 6px; }
+        h1 {
+            font-size: 2.3rem;
+            font-weight: 700;
+            color: #eef2ff;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .subhead {
+            color: #8899cc;
+            font-size: 0.95rem;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 5px 20px;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            margin-bottom: 22px;
+            display: inline-block;
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.3fr 0.9fr;
+            gap: 30px;
+        }
+        .puzzle-area {
+            background: #0b111f;
+            border-radius: 28px;
+            padding: 18px;
+            box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.7), 0 8px 24px rgba(0, 0, 0, 0.5);
+            border: 1px solid #232d48;
+            display: flex;
+            flex-direction: column;
+        }
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 0.78;
+            background: #070b14;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: inset 0 0 0 1px #1a2338;
+        }
+        .canvas-wrapper canvas { display: block; width: 100%; height: 100%; }
+        .progress-indicator {
+            margin-top: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #a0b0df;
+            font-weight: 500;
+            font-size: 0.95rem;
+            background: #080d1a;
+            padding: 8px 20px;
+            border-radius: 60px;
+            border: 1px solid #1c2540;
+        }
+        .progress-bar-bg {
+            flex: 1;
+            height: 7px;
+            background: #141c32;
+            border-radius: 12px;
+            margin: 0 16px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #5b8cff, #2d5fdd);
+            border-radius: 12px;
+            transition: width 0.4s ease;
+            box-shadow: 0 0 20px #3f6eff55;
+        }
+        .counter-text { min-width: 80px; text-align: right; font-feature-settings: "tnum"; }
+        .quiz-panel {
+            background: #0b111f;
+            border-radius: 28px;
+            padding: 24px 26px 28px;
+            border: 1px solid #232d48;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+        }
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #a0b0df;
+            font-size: 0.85rem;
+            margin-bottom: 4px;
+        }
+        .question-text {
+            color: #f0f4ff;
+            font-size: 1.25rem;
+            font-weight: 500;
+            line-height: 1.4;
+            margin: 12px 0 18px;
+            min-height: 3.6rem;
+        }
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            margin: 4px 0 18px;
+        }
+        .option-btn {
+            background: #182240;
+            border: 2px solid #283458;
+            border-radius: 60px;
+            padding: 13px 22px;
+            color: #dce4ff;
+            font-size: 0.95rem;
+            font-weight: 500;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.15s;
+            box-shadow: 0 4px 0 #080c18;
+        }
+        .option-btn:hover:not(:disabled) {
+            background: #223058;
+            border-color: #4a6aaa;
+            transform: scale(1.01);
+        }
+        .option-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #080c18;
+        }
+        .option-btn.selected-correct {
+            background: #146a3a;
+            border-color: #34b86a;
+            box-shadow: 0 0 20px #2faa6a44;
+        }
+        .option-btn.selected-wrong {
+            background: #6a2835;
+            border-color: #c04a5a;
+            box-shadow: 0 0 20px #c04a5a44;
+        }
+        .option-btn.disabled-true { opacity: 0.5; filter: grayscale(0.3); }
+        .option-btn:disabled { cursor: not-allowed; opacity: 0.7; }
+        .action-row { display: flex; gap: 12px; margin-top: 6px; flex-wrap: wrap; }
+        .btn-primary {
+            background: #3a5acf;
+            border: none;
+            border-radius: 60px;
+            padding: 13px 26px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: white;
+            box-shadow: 0 6px 0 #1a2a6a;
+            cursor: pointer;
+            transition: 0.08s linear;
+            flex: 1;
+            min-width: 110px;
+            border: 1px solid #6a8aff;
+        }
+        .btn-primary:active { transform: translateY(4px); box-shadow: 0 2px 0 #1a2a6a; }
+        .btn-primary:disabled {
+            opacity: 0.35;
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 #1a2a6a;
+            pointer-events: none;
+        }
+        .btn-secondary {
+            background: #1f284a;
+            border: none;
+            border-radius: 60px;
+            padding: 13px 24px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #c5d4ff;
+            box-shadow: 0 6px 0 #0e1526;
+            cursor: pointer;
+            transition: 0.08s linear;
+            flex: 0.5;
+            min-width: 90px;
+            border: 1px solid #3a4a78;
+        }
+        .btn-secondary:active { transform: translateY(4px); box-shadow: 0 2px 0 #0e1526; }
+        .result-message {
+            margin-top: 14px;
+            padding: 11px 18px;
+            background: #090f1d;
+            border-radius: 40px;
+            border-left: 5px solid #4f7aff;
+            color: #c0cef5;
+            font-weight: 450;
+            font-size: 0.95rem;
+            min-height: 3.2rem;
+            display: flex;
+            align-items: center;
+        }
+        .timer-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 6px;
+        }
+        .timer-ring {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff;
+            background: #1a2a4a;
+            border: 3px solid #3a6a8a;
+            transition: border-color 0.3s, background 0.3s;
+            flex-shrink: 0;
+        }
+        .timer-ring.warning {
+            border-color: #ffaa3a;
+            background: #3a2a1a;
+        }
+        .timer-ring.danger {
+            border-color: #ff4a4a;
+            background: #3a1a1a;
+            animation: pulse 0.5s ease-in-out infinite alternate;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+        .timer-text {
+            color: #8899cc;
+            font-size: 0.85rem;
+        }
+        @media (max-width: 850px) {
+            .main-grid { grid-template-columns: 1fr; gap: 22px; }
+            .game-wrapper { padding: 16px; }
+            h1 { font-size: 1.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-wrapper">
+    <div class="header">
+        <div>
+            <h1>🖥️ Компьютер-конструктор</h1>
+            <div class="subhead">🔹 Основные компоненты • 15 вопросов • ⏱️ 20 сек</div>
+        </div>
+    </div>
+
+    <div class="main-grid">
+        <div class="puzzle-area">
+            <div class="canvas-wrapper">
+                <canvas id="puzzleCanvas" width="700" height="540"></canvas>
+            </div>
+            <div class="progress-indicator">
+                <span>🔓 открыто</span>
+                <div class="progress-bar-bg">
+                    <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                </div>
+                <span class="counter-text" id="progressCounter">0 / 15</span>
+            </div>
+        </div>
+
+        <div class="quiz-panel">
+            <div class="question-header">
+                <span id="questionNumber">Вопрос 1 из 15</span>
+                <span id="scoreDisplay">✅ 0</span>
+            </div>
+            <div class="question-text" id="questionText">Загрузка вопроса...</div>
+            <div class="options-grid" id="optionsContainer"></div>
+            <div class="action-row">
+                <button class="btn-primary" id="nextBtn" disabled>➡️ Следующий</button>
+                <button class="btn-secondary" id="resetBtn">↺ Сброс</button>
+            </div>
+            <div class="timer-container">
+                <div class="timer-ring" id="timerRing">20</div>
+                <span class="timer-text">⏱️ секунд на вопрос</span>
+            </div>
+            <div class="result-message" id="resultMessage">💡 Отвечай правильно, чтобы собрать компьютер!</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ============================================================
+        // ★★★ НАСТРОЙКИ ★★★
+        // ============================================================
+        const TIME_PER_QUESTION = 20;
+
+        const IMAGES = [
+            './Pc1.jpg',
+            './Pc2.jpg',
+            './Pc3.jpg'
+        ];
+
+        // ----- Вопросы (15 шт.) с РАЗБРОСАННЫМИ ответами (A, B, C, D) -----
+        const questions = [
+            { question: "Что является «мозгом» компьютера, выполняет все вычисления?", options: ["Процессор", "Оперативная память", "Жесткий диск", "Видеокарта"], correct: 0 },
+            { question: "Для чего нужна оперативная память (RAM)?", options: ["Для долговременного хранения файлов", "Для временного хранения данных во время работы", "Для вывода изображения", "Для подключения к интернету"], correct: 1 },
+            { question: "Какое устройство отвечает за хранение данных даже после выключения питания?", options: ["SSD / HDD", "Оперативная память", "Кэш-память", "Процессор"], correct: 0 },
+            { question: "Что такое материнская плата?", options: ["Устройство для охлаждения", "Основная плата, соединяющая все компоненты", "Внешний накопитель", "Плата для вывода звука"], correct: 1 },
+            { question: "Какая часть компьютера преобразует цифровой сигнал в изображение на мониторе?", options: ["Звуковая карта", "Сетевая карта", "Видеокарта", "Блок питания"], correct: 2 },
+            { question: "Что такое сокет (Socket) на материнской плате?", options: ["Разъём для оперативной памяти", "Разъём для установки процессора", "Разъём для видеокарты", "Разъём для блока питания"], correct: 1 },
+            { question: "Какое устройство используется для ввода текста и команд?", options: ["Мышь", "Клавиатура", "Сканер", "Микрофон"], correct: 1 },
+            { question: "Что нужно проверить, чтобы процессор и материнская плата были совместимы?", options: ["Цвет и размер", "Сокет и чипсет", "Бренд производителя", "Страну производства"], correct: 1 },
+            { question: "Какой компонент отвечает за питание всех частей компьютера?", options: ["Батарейка CMOS", "Трансформатор", "Блок питания", "Конденсатор"], correct: 2 },
+            { question: "Что работает быстрее — SSD или HDD?", options: ["HDD", "SSD", "Одинаково", "Зависит от объёма"], correct: 1 },
+            { question: "Для чего нужен кулер (система охлаждения) в компьютере?", options: ["Для увеличения производительности", "Для подключения периферии", "Для хранения данных", "Для охлаждения компонентов"], correct: 3 },
+            { question: "Что такое чипсет на материнской плате?", options: ["Разъём для процессора", "Набор микросхем, связывающих компоненты", "Слот для видеокарты", "Порт для USB"], correct: 1 },
+            { question: "Какой тип памяти используется в современных компьютерах?", options: ["SATA", "USB", "DDR4 / DDR5", "HDMI"], correct: 2 },
+            { question: "Что такое PCI-Express (PCIe)?", options: ["Разъём для питания", "Порт для Ethernet", "Разъём для аудио", "Слот для подключения видеокарты и других устройств"], correct: 3 },
+            { question: "Какой компонент отвечает за обработку графики в играх?", options: ["Процессор", "Оперативная память", "Видеокарта", "Блок питания"], correct: 2 }
+        ];
+
+        // ----- Canvas настройки -----
+        const canvas = document.getElementById('puzzleCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = 700, H = 540;
+        canvas.width = W;
+        canvas.height = H;
+
+        const COLS = 5;
+        const ROWS = 3;
+        const PART_W = W / COLS;
+        const PART_H = H / ROWS;
+
+        let selectedImage = null;
+        let imageLoaded = false;
+        let revealed = new Array(15).fill(false);
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        let timer = TIME_PER_QUESTION;
+        let timerInterval = null;
+        let timerActive = false;
+
+        const questionNumberEl = document.getElementById('questionNumber');
+        const questionTextEl = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const nextBtn = document.getElementById('nextBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const resultMessage = document.getElementById('resultMessage');
+        const progressFill = document.getElementById('progressFill');
+        const progressCounter = document.getElementById('progressCounter');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const timerRing = document.getElementById('timerRing');
+
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function loadRandomImage() {
+            if (IMAGES.length === 0) {
+                resultMessage.innerHTML = '❌ Добавьте ссылки на фото в массив IMAGES!';
+                return;
+            }
+            const randomIdx = Math.floor(Math.random() * IMAGES.length);
+            const imageUrl = IMAGES[randomIdx];
+            const img = new Image();
+            img.crossOrigin = 'Anonymous';
+            img.onload = function() {
+                selectedImage = img;
+                imageLoaded = true;
+                shuffleRevealOrder();
+                drawPuzzle();
+                resultMessage.innerHTML = `🖼️ Загружена картинка ${randomIdx+1} из ${IMAGES.length}!`;
+            };
+            img.onerror = function() {
+                resultMessage.innerHTML = `⚠️ Ошибка загрузки картинки: ${imageUrl}`;
+                imageLoaded = false;
+            };
+            img.src = imageUrl;
+        }
+
+        let revealOrder = [];
+        function shuffleRevealOrder() {
+            revealOrder = [];
+            for (let i = 0; i < 15; i++) revealOrder.push(i);
+            shuffleArray(revealOrder);
+        }
+
+        function drawPuzzle() {
+            ctx.clearRect(0, 0, W, H);
+            if (!imageLoaded || !selectedImage) {
+                ctx.fillStyle = '#0f1833';
+                ctx.fillRect(0, 0, W, H);
+                ctx.fillStyle = '#3a4a6a';
+                ctx.font = '20px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('🖼️ Загрузка изображения...', W/2, H/2);
+                ctx.textAlign = 'left';
+                return;
+            }
+            for (let i = 0; i < 15; i++) {
+                const col = i % COLS;
+                const row = Math.floor(i / COLS);
+                const x = col * PART_W;
+                const y = row * PART_H;
+                if (revealed[i]) {
+                    ctx.drawImage(selectedImage, x, y, PART_W, PART_H, x, y, PART_W, PART_H);
+                    ctx.strokeStyle = '#4a7aff';
+                    ctx.lineWidth = 3;
+                    ctx.shadowColor = '#4a7aff';
+                    ctx.shadowBlur = 12;
+                    ctx.strokeRect(x, y, PART_W, PART_H);
+                    ctx.shadowBlur = 0;
+                } else {
+                    ctx.fillStyle = 'rgba(7, 11, 20, 0.88)';
+                    ctx.fillRect(x, y, PART_W, PART_H);
+                    ctx.strokeStyle = '#1a2440';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(x, y, PART_W, PART_H);
+                    ctx.fillStyle = '#2a3a5a';
+                    ctx.font = 'bold 24px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(`? ${i+1}`, x + PART_W/2, y + PART_H/2);
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'alphabetic';
+                }
+            }
+            if (revealed.every(v => v === true)) {
+                ctx.strokeStyle = '#4aff8a';
+                ctx.lineWidth = 5;
+                ctx.shadowColor = '#4aff8a';
+                ctx.shadowBlur = 30;
+                ctx.strokeRect(6, 6, W-12, H-12);
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#4aff8a';
+                ctx.font = 'bold 32px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.shadowColor = '#4aff8a';
+                ctx.shadowBlur = 20;
+                ctx.fillText('🎉 ПОЛНОСТЬЮ СОБРАН! 🎉', W/2, 50);
+                ctx.shadowBlur = 0;
+                ctx.textAlign = 'left';
+            }
+        }
+
+        function startTimer() {
+            stopTimer();
+            timer = TIME_PER_QUESTION;
+            updateTimerDisplay();
+            timerActive = true;
+            timerInterval = setInterval(() => {
+                timer--;
+                updateTimerDisplay();
+                if (timer <= 0) {
+                    stopTimer();
+                    if (!answered) {
+                        resultMessage.innerHTML = '⏰ Время вышло! Ответ не засчитан.';
+                        document.querySelectorAll('.option-btn').forEach(btn => {
+                            btn.disabled = true;
+                            btn.classList.add('disabled-true');
+                        });
+                        answered = true;
+                        if (currentQuestionIndex < questions.length - 1) {
+                            nextBtn.disabled = false;
+                        } else {
+                            nextBtn.disabled = false;
+                        }
+                    }
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            timerActive = false;
+        }
+
+        function updateTimerDisplay() {
+            timerRing.textContent = timer;
+            timerRing.classList.remove('warning', 'danger');
+            if (timer <= 5) {
+                timerRing.classList.add('danger');
+            } else if (timer <= 10) {
+                timerRing.classList.add('warning');
+            }
+        }
+
+        function updateProgress() {
+            const revealedCount = revealed.filter(v => v === true).length;
+            const percent = Math.min(100, Math.round((revealedCount / 15) * 100));
+            progressFill.style.width = percent + '%';
+            progressCounter.textContent = `${revealedCount} / 15`;
+            scoreDisplay.textContent = `✅ ${score}`;
+            drawPuzzle();
+        }
+
+        function isAllRevealed() {
+            return revealed.every(v => v === true);
+        }
+
+        function loadQuestion(index) {
+            stopTimer();
+            if (index >= questions.length) {
+                questionTextEl.textContent = "🎉 Ты ответил на все вопросы!";
+                optionsContainer.innerHTML = '';
+                nextBtn.disabled = true;
+                timerRing.textContent = '0';
+                if (isAllRevealed()) {
+                    resultMessage.innerHTML = '🌟 Поздравляем! Компьютер полностью собран!';
+                } else {
+                    resultMessage.innerHTML = '🔧 Почти готово! Попробуй перезапустить тест!';
+                }
+                return;
+            }
+
+            const q = questions[index];
+            questionNumberEl.textContent = `Вопрос ${index+1} из ${questions.length}`;
+            questionTextEl.textContent = q.question;
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((text, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = text;
+                btn.dataset.index = idx;
+                btn.addEventListener('click', () => onOptionClick(idx));
+                optionsContainer.appendChild(btn);
+            });
+
+            answered = false;
+            nextBtn.disabled = true;
+
+            document.querySelectorAll('.option-btn').forEach(b => {
+                b.classList.remove('selected-correct', 'selected-wrong', 'disabled-true');
+                b.disabled = false;
+            });
+
+            if (isAllRevealed()) {
+                resultMessage.innerHTML = '✨ Все детали открыты! Ты можешь пройти тест ещё раз.';
+            } else {
+                resultMessage.innerHTML = '💡 Выбери правильный ответ, чтобы открыть часть!';
+            }
+
+            startTimer();
+        }
+
+        function onOptionClick(index) {
+            if (answered) return;
+            if (!imageLoaded) {
+                resultMessage.innerHTML = '⏳ Подождите, картинка загружается...';
+                return;
+            }
+
+            stopTimer();
+
+            const q = questions[currentQuestionIndex];
+            const isCorrect = (index === q.correct);
+            const btns = document.querySelectorAll('.option-btn');
+
+            btns.forEach((btn, i) => {
+                btn.disabled = true;
+                btn.classList.add('disabled-true');
+                if (i === q.correct) {
+                    btn.classList.add('selected-correct');
+                } else if (i === index && !isCorrect) {
+                    btn.classList.add('selected-wrong');
+                }
+            });
+
+            if (isCorrect) {
+                let nextPart = -1;
+                for (let i = 0; i < revealOrder.length; i++) {
+                    const partIndex = revealOrder[i];
+                    if (!revealed[partIndex]) {
+                        nextPart = partIndex;
+                        break;
+                    }
+                }
+                if (nextPart !== -1) {
+                    revealed[nextPart] = true;
+                    score += 1;
+                    updateProgress();
+                    resultMessage.innerHTML = `✅ Правильно! Открыта часть ${nextPart+1}!`;
+                } else {
+                    resultMessage.innerHTML = '✅ Верно! Но все части уже открыты.';
+                }
+            } else {
+                resultMessage.innerHTML = '❌ Неверно. Попробуй в следующем вопросе.';
+            }
+
+            answered = true;
+            if (currentQuestionIndex < questions.length - 1) {
+                nextBtn.disabled = false;
+            } else {
+                nextBtn.disabled = false;
+            }
+            scoreDisplay.textContent = `✅ ${score}`;
+        }
+
+        function goToNext() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion(currentQuestionIndex);
+            } else {
+                currentQuestionIndex++;
+                loadQuestion(currentQuestionIndex);
+                nextBtn.disabled = true;
+                if (isAllRevealed()) {
+                    resultMessage.innerHTML = '🎉 Молодец! Ты собрал компьютер и ответил на все вопросы!';
+                } else {
+                    resultMessage.innerHTML = '📘 Ты ответил на все вопросы, но не все части открыты. Нажми «Сброс» и попробуй снова!';
+                }
+            }
+        }
+
+        function resetGame() {
+            stopTimer();
+            revealed = new Array(15).fill(false);
+            loadRandomImage();
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = false;
+            updateProgress();
+            scoreDisplay.textContent = `✅ 0`;
+            loadQuestion(0);
+            nextBtn.disabled = true;
+            resultMessage.innerHTML = '🔄 Тест сброшен. Новая случайная картинка!';
+            document.querySelectorAll('.option-btn').forEach(b => {
+                b.classList.remove('selected-correct', 'selected-wrong', 'disabled-true');
+                b.disabled = false;
+            });
+        }
+
+        function init() {
+            loadRandomImage();
+            updateProgress();
+            loadQuestion(0);
+            nextBtn.addEventListener('click', goToNext);
+            resetBtn.addEventListener('click', resetGame);
+        }
+
+        init();
+    })();
+</script>
+</body>
+</html>
